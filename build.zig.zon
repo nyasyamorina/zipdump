@@ -1,0 +1,12 @@
+.{
+    .name = .zipdump,
+    .version = "0.0.1",
+    .minimum_zig_version = "0.15.2",
+    .fingerprint = 0x6575407fd942d0e8,
+
+    .paths = .{
+        "build.zig.zon",
+        "build.zig",
+        "src",
+    },
+}
