@@ -346,7 +346,7 @@ const CentralDirectoryFileHeaderInfo = struct {
         var header = std.mem.bytesToValue(std.zip.CentralDirectoryFileHeader, data);
         if (!is_le) std.mem.byteSwapAllFields(std.zip.CentralDirectoryFileHeader, &header);
 
-        var left_over = data[@sizeOf(std.zip.EndRecord) ..];
+        var left_over = data[@sizeOf(std.zip.CentralDirectoryFileHeader) ..];
         if (!end_reached) {
             const total_len = @as(u32, header.filename_len) + @as(u32, header.extra_len) + @as(u32, header.comment_len);
             if (left_over.len < total_len) return null;
@@ -484,13 +484,13 @@ const CentralDirectoryFileHeaderInfo = struct {
         try printExtraFields(self.extra, h.extra_len);
         try stdout.print("{s}\n", .{if (self.extra.len < h.extra_len) eof else ""});
 
-        try stdout.print(
-            \\  comment: """
-            \\{s}
-            \\  """{s}
-            \\
-            , .{self.comment, if (self.comment.len < h.comment_len) eof else ""},
-        );
+        try stdout.writeAll("  comment: ");
+        if (h.comment_len == 0) {
+            try stdout.writeAll(none);
+        } else {
+            try stdout.print("\"\"\"\n{s}\n\"\"\"{s}", .{self.comment, if (self.comment.len < h.comment_len) eof else ""});
+        }
+        try stdout.writeAll("\n");
     }
 
     const List = std.ArrayList(CentralDirectoryFileHeaderInfo);
@@ -607,13 +607,13 @@ const EndRecordInfo = struct {
         try stdout.writeAll(comment_len);
         try stdout.print("{d}\n", .{r.comment_len});
 
-        try stdout.print(
-            \\  comment: """
-            \\{s}
-            \\  """{s}
-            \\
-            , .{self.comment, if (self.comment.len < self.end_record.comment_len) eof else ""},
-        );
+        try stdout.writeAll("  comment: ");
+        if (r.comment_len == 0) {
+            try stdout.writeAll(none);
+        } else {
+            try stdout.print("\"\"\"\n{s}\n\"\"\"{s}", .{self.comment, if (self.comment.len < r.comment_len) eof else ""});
+        }
+        try stdout.writeAll("\n");
     }
 
     const List = std.ArrayList(EndRecordInfo);
